@@ -27,6 +27,11 @@ ul{list-style:none;padding:0}
 li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
 code{flex:1;word-break:break-all}
 #rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0.9;pointer-events:none}
+select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+h2{font-size:1rem;color:var(--accent);border-top:1px solid var(--line);padding-top:16px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -34,6 +39,7 @@ code{flex:1;word-break:break-all}
 <main>
 <h1>&gt; passgen_</h1>
 <p>Généré dans votre navigateur. Rien n'est envoyé ni enregistré.</p>
+<div id="pw">
 <fieldset>
 <label for="len">Longueur : <b id="lenOut">20</b></label>
 <input type="range" id="len" min="8" max="128" value="20">
@@ -49,6 +55,18 @@ code{flex:1;word-break:break-all}
 <button id="go">$ générer</button>
 <p id="info" role="status"></p>
 <ul id="out"></ul>
+</div>
+<h2>&gt; phrase secrète</h2>
+<fieldset id="phrase">
+<label for="nw">Nombre de mots : <b id="nwOut">6</b></label>
+<input type="range" id="nw" min="4" max="10" value="6">
+<label>Séparateur <select id="sep"><option value="-">tiret -</option><option value=".">point .</option><option value="_">souligné _</option><option value=" ">espace</option></select></label>
+<label><input type="checkbox" id="cap" checked> Majuscule à chaque mot</label>
+<label><input type="checkbox" id="num" checked> Ajouter un nombre</label>
+<button type="button" id="goPhrase">$ générer une phrase</button>
+<p id="phraseInfo" role="status"></p>
+<ul id="phraseOut"></ul>
+</fieldset>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -120,6 +138,40 @@ function generate() {
   }
 }
 
+const WORDS = 'abeille abri acier acteur adresse agenda agile aigle aiguille aile aimant air alarme album algue allure amande ami amour ampoule ananas ancre ange animal anneau antenne appel arbre arche argent armoire arrosoir artiste asperge assiette atelier atlas atome aube auberge aubergine auteur automne avenir avion avocat avril azur bac badge bagage bague baie bain balai balcon baleine balise balle ballon bambou banane banc bande banque barque barrage bascule bassin bateau batterie baume bazar beau bec belette berceau berge berger beurre bibelot biberon bidon bijou bille biscuit bison blason bleu bloc blouson bobine bocal bois boisson bolide bonbon bonheur bonnet bord borne bosquet botte bouche boucle boue bougie boulon bouquet bourg boussole bouteille bouton boxeur bracelet branche bras brebis brick brin brique brise brochet brosse brouette bruit brume brun buche buffet buisson bulle bureau buse buste butin cabane cabine cacao cache cactus cadeau cadran cadre cage cahier caillou caisse calcul calme camion camp canal canard canne canot canyon cap capitaine capot caprice capsule carafe caravane carnet carotte carpe carreau carte carton cascade casque casserole castor cave ceinture cellule cendre cercle cerf cerise chaise chalet chaleur chambre chameau champ chance chandelle chanson chant chapeau chapitre charbon chardon chariot charme charrue chasse chat chaton chaud chaudron chaussette chef chemin chemise chenille cheval chevet cheville chevre chien chiffre chimie chiot chocolat chorale chose chou chouette chute cible ciboulette ciel cigale cigogne cil cime ciment cintre cirage circuit cire cirque ciseau citerne citron citrouille civet clairon clan clapet classe clavier clef client climat cloche clocher clou club cobalt cobra coccinelle cocon cocotte code coeur coffre cohorte coin col colibri colis colle collier colline colombe colonne colza combat comble comete comique compas compote compte comte concert concours condor conduit confort congre conque conseil console conte convoi copain copeau copie coq coque coquille corail corbeau corde cordon corne cornet corniche corps costume cote coton cou couche coude couette couleur couloir coup coupe couple coupon cour courant courbe coureur courge couronne cours course court cousin coussin couteau couture couvert crabe craie crampon crapaud cratere cravate crayon creme crepe cresson crevette cri crible crin criquet cristal crochet crocus croissant croix croquis crouton cube cuillere cuir cuisine cuivre culture cumin cure curieux cuve cycle cygne cylindre dactyle dague dahlia daim dalle dame damier danger danse dard date datte dauphin daurade dealer debut decor defi degre dehors delta demain demi dent depart depot dernier desert dessert dessin destin detail detour dette deuil devise devoir diable diademe dialogue diamant dictee diesel digue dimanche dinde diner dingo diplome direct disque divan doigt dollar domaine dome domino don donjon donne dortoir dos dosage dossier douane double douche douve douzaine doyen dragon drap drapeau droit drone duc duel dune duo duplex durete duvet dynamo eau ebene ecaille echange echarpe echelle echo eclair eclat eclipse ecluse ecole ecorce ecran ecrin ecriture ecrou ecume ecurie ecusson edition effet effort eglise elan elastique electron elephant eleve elfe elixir email embrun emeraude empire emploi enclos enclume encre endive energie enfant engin enigme enjeu ennui enquete ensemble entree envie envol epaule epave epee eperon epi epice epine eponge epoque epreuve equipe erable ermite escale escalier escargot espace espoir esprit essai essence essieu estrade estuaire etable etage etain etal etang etape etat ete etendard etoile etrave etude etui evasion eveil eventail evier examen exemple exil exode expert export extrait fable fabrique facade face facteur fagot faible faience faim faisan fait falaise famille fanal fanfare fanion farandole farce farine faucon faune fauteuil fauve faveur fee felin femme fenetre fenouil fente fer ferme fermier ferry fete feu feuille feutre fibre ficelle fiche fidele fief fier figue figure filet filin fille film filon filtre final finesse fiole firme fissure fixe flacon flamant flamme flan flanc flaque fleche fleur fleuve flocon flore flot flotte fluide flute foire foison folie fond fontaine football forage forain force foret forge forme fort fortune fosse fou foudre fouet fougere fouille foulard foule four fourche fourmi fourneau foyer fracas fragment frais fraise framboise franc frange frappe frein frelon frene fresque friandise friche frimas fripon frise frisson friture froid fromage fronde front fruit fugue fuite fumee funambule furet fusain fuseau fusee futaie futur gabarit gache gadget gaffe gage gagnant gaiete gain gala galaxie galerie galet galette galion galop gamelle gamin gamme gant garage garant garcon garde gardien gare garenne gaufre gaule gazelle gazon geai geant gel gelee gemme gencive gendre general genie genou genre gentil geode gerbe germe geste geyser gibet gibier gigot gilet gingembre girafe girofle givre glace glacier glaise glaive gland glaneur glisse globe gloire glycine gnome gobelet goeland golfe gomme gond gondole gorge gorille gosier gouache goudron gouffre goulot gourde gourmand gousse goutte gouvernail goyave grace grade gradin grain graine graisse grammaire gramme grange granit grappe gratin gravier gravure gredin greffe grele grelot grenade grenier grenouille gres greve griffe grillon grimace grive grog grondin groseille grotte groupe gruau grue gruyere guepard guepe gueridon guerrier guet gui guichet guide guidon guignol guimauve guirlande guise guitare gymnase'.split(' ');
+
+function makePhrase() {
+  const n = Number($('nw').value);
+  const words = Array.from({ length: n }, () => {
+    const w = WORDS[randomInt(WORDS.length)];
+    return $('cap').checked ? w[0].toUpperCase() + w.slice(1) : w;
+  });
+  let bits = n * Math.log2(WORDS.length);
+  if ($('num').checked) {
+    words.push(String(randomInt(100)).padStart(2, '0'));
+    bits += Math.log2(100);
+  }
+  bits = Math.floor(bits);
+  const level = bits < 60 ? 'faible' : bits < 80 ? 'correct' : bits < 100 ? 'fort' : 'très fort';
+  $('phraseInfo').textContent = `Robustesse : ${level} (environ ${bits} bits)`;
+  const li = document.createElement('li');
+  const code = document.createElement('code');
+  const btn = document.createElement('button');
+  code.textContent = words.join($('sep').value);
+  btn.type = 'button';
+  btn.textContent = 'copier';
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(code.textContent); btn.textContent = 'copié'; }
+    catch { btn.textContent = 'échec'; }
+  };
+  li.append(code, btn);
+  $('phraseOut').replaceChildren(li);
+}
+$('nw').oninput = () => { $('nwOut').textContent = $('nw').value; };
+$('phrase').onchange = makePhrase;
+$('nw').addEventListener('input', makePhrase);
+$('goPhrase').onclick = makePhrase;
+makePhrase();
 $('len').oninput = () => { $('lenOut').textContent = $('len').value; generate(); };
 document.querySelector('fieldset').onchange = generate;
 $('go').onclick = generate;
