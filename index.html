@@ -16,8 +16,11 @@ fieldset{border:0;padding:0;margin:0 0 16px}
 label{display:block;margin:6px 0}
 input{accent-color:var(--accent)}
 input[type=range]{width:100%}
-input[type=number],input[type=text]{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit}
-input[type=text]{width:100%}
+input[type=number]{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:6px;font:inherit}
+#chars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#chars label{display:flex;gap:6px;align-items:center;margin:0;padding:4px 10px;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools button{padding:2px 10px;font-size:.85rem}
 button{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:8px 14px;font:inherit;cursor:pointer}
 button:hover,button:focus-visible{background:var(--accent);color:var(--bg)}
 ul{list-style:none;padding:0}
@@ -36,8 +39,8 @@ code{flex:1;word-break:break-all}
 <label><input type="checkbox" id="lower" checked> Minuscules</label>
 <label><input type="checkbox" id="upper" checked> Majuscules</label>
 <label><input type="checkbox" id="special" checked> Caractères spéciaux</label>
-<label for="chars">Spéciaux autorisés</label>
-<input type="text" id="chars" value="~!@#$%^*()-_=+[]{};:,./?" spellcheck="false">
+<div id="chars" role="group" aria-label="Caractères spéciaux autorisés"></div>
+<div class="tools"><button type="button" id="all">tout cocher</button><button type="button" id="none">tout décocher</button></div>
 <label><input type="checkbox" id="similar"> Exclure les similaires (oO01lI)</label>
 <label>Nombre de mots de passe <input type="number" id="count" min="1" max="30" value="1"></label>
 </fieldset>
@@ -56,12 +59,26 @@ function randomInt(max) {
   return buf[0] % max;
 }
 
+for (const c of '~!@#$%^*()-_=+[]{};:,./?') {
+  const label = document.createElement('label');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.value = c;
+  box.checked = !'~^{}[]'.includes(c);
+  label.append(box, c);
+  $('chars').append(label);
+}
+const boxes = () => [...$('chars').querySelectorAll('input')];
+const checkAll = state => { boxes().forEach(b => b.checked = state); generate(); };
+$('all').onclick = () => checkAll(true);
+$('none').onclick = () => checkAll(false);
+
 function groups() {
   const sets = [];
   if ($('digits').checked) sets.push('0123456789');
   if ($('lower').checked) sets.push('abcdefghijklmnopqrstuvwxyz');
   if ($('upper').checked) sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-  if ($('special').checked) sets.push($('chars').value.replace(/\s/g, ''));
+  if ($('special').checked) sets.push(boxes().filter(b => b.checked).map(b => b.value).join(''));
   return sets
     .map(s => [...new Set($('similar').checked ? s.replace(/[oO01lI]/g, '') : s)])
     .filter(s => s.length);
